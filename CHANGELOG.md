@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.8.0 (2026-11-30)
+
 ### Fixed
 
 - Reduced catch overhead by inlining effect transport polling.
