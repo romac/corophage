@@ -10,8 +10,9 @@ error[E0277]: `Rc<{integer}>` cannot be sent between threads safely
 note: required by a bound in `corophage::Program::<'a, Effs, Pin<Box<(dyn Future<Output = R> + Send + 'a)>>, CNil, H, (), Sendable>::run_stateful`
  --> src/program.rs
   |
+  | impl<'a, Effs: Effects<'a>, R, H>
+...
   |     pub fn run_stateful<S, I>(
-  |            ------------ required by a bound in this associated function
 ...
   |         S: Send,
   |            ^^^^ required by this bound in `Program::<'a, Effs, Pin<Box<dyn Future<Output = R> + Send>>, CNil, H, (), Sendable>::run_stateful`

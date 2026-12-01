@@ -1,5 +1,8 @@
 //! The default execution proofs also run without the proc-macro feature.
 
+// Miri computes the layout of deeply nested invocation futures in this suite.
+#![recursion_limit = "256"]
+
 use std::cell::Cell;
 use std::future::{Future, ready};
 use std::rc::Rc;

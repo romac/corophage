@@ -14,8 +14,9 @@ error[E0277]: the trait bound `corophage::coproduct::dispatch::Async: corophage:
 note: required by a bound in `corophage::Program::<'a, Effs, F, CNil, H, S, Mode>::run_sync`
   --> src/program.rs
    |
+   | impl<'a, Effs: Effects<'a>, F: Future, H, S: State, Mode> Program<'a, Effs, F, CNil, H, S, Mode> {
+...
    |     pub fn run_sync<I>(self) -> Result<F::Output, Cancelled>
-   |            -------- required by a bound in this associated function
 ...
    |         I: Synchronous,
    |            ^^^^^^^^^^^ required by this bound in `Program::<'a, Effs, F, CNil, H, S, Mode>::run_sync`

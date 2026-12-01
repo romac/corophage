@@ -6,11 +6,11 @@ error[E0277]: `Cell<i32>` cannot be shared between threads safely
    |
    = help: within `HCons<{closure@$DIR/tests/compile_fail/sendable_stateful_non_sync_handler.rs:15:13: 15:46}, HNil>`, the trait `Sync` is not implemented for `Cell<i32>`
    = note: if you want to do aliasing and mutation between multiple threads, use `std::sync::RwLock` or `std::sync::atomic::AtomicI32` instead
-note: required because it's used within this closure
-  --> tests/compile_fail/sendable_stateful_non_sync_handler.rs:15:13
+note: required because `captured` is used within this closure
+  --> tests/compile_fail/sendable_stateful_non_sync_handler.rs:16:9
    |
-15 |     .handle(move |state: &mut usize, _: Tick| {
-   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+16 |         captured.set(captured.get() + 1);
+   |         ^^^^^^^^
 note: required because it appears within the type `HCons<{closure@$DIR/tests/compile_fail/sendable_stateful_non_sync_handler.rs:15:13: 15:46}, HNil>`
   --> $CARGO/frunk_core-$VERSION/src/hlist.rs
    |
@@ -19,8 +19,9 @@ note: required because it appears within the type `HCons<{closure@$DIR/tests/com
 note: required by a bound in `corophage::Program::<'a, Effs, Pin<Box<(dyn Future<Output = R> + Send + 'a)>>, CNil, H, (), Sendable>::run_stateful`
   --> src/program.rs
    |
+   | impl<'a, Effs: Effects<'a>, R, H>
+...
    |     pub fn run_stateful<S, I>(
-   |            ------------ required by a bound in this associated function
 ...
    |         H: Send + Sync,
    |                   ^^^^ required by this bound in `Program::<'a, Effs, Pin<Box<dyn Future<Output = R> + Send>>, CNil, H, (), Sendable>::run_stateful`
