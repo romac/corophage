@@ -2,6 +2,13 @@
 
 Run all Divan suites with `cargo bench -p corophage`, or select `--bench effects`, `--bench stress`, or `--bench execution`. The `effects` suite covers basic dispatch, handlers, and composition. The `stress` suite covers long loops, wide effect sets, nesting, fan-out, and flat cancellation.
 
+The suites use `codspeed-divan-compat`, imported as `divan`. Outside CodSpeed it runs them like Divan. The [CodSpeed workflow](../../.github/workflows/codspeed.yml) measures all three suites with CPU simulation on every pull request and push to `main`. To run the same measurement locally, install [`cargo-codspeed`](https://crates.io/crates/cargo-codspeed) and the [CodSpeed CLI](https://codspeed.io/docs/cli), then run:
+
+```sh
+cargo codspeed build -m simulation -p corophage
+codspeed run -m simulation -- cargo codspeed run -p corophage
+```
+
 The `execution` suite covers additional execution paths:
 
 | Group | Workload |

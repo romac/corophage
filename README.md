@@ -11,6 +11,7 @@
 [![Docs.rs](https://docs.rs/corophage/badge.svg)](https://docs.rs/corophage)
 ![Stable Rust](https://img.shields.io/badge/rust-stable-orange)
 [![Coverage](https://codecov.io/github/romac/corophage/graph/badge.svg?token=U8FVD3HT2X)](https://codecov.io/github/romac/corophage)
+[![CodSpeed](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://app.codspeed.io/romac/corophage?utm_source=badge)
 
 **Algebraic effects for stable Rust**
 
