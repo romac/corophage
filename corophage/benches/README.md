@@ -28,6 +28,8 @@ Except for the two cases below, each timing includes construction, execution, an
 
 ## Validation and measurement
 
+On pull requests and pushes to `main`, CodSpeed runs the `execution` suite in CPU simulation mode. Compare those results to track changes in CPU cost. For elapsed time until a competing task runs, measure `peer_first_poll_latency` locally with `cargo bench -p corophage --bench execution -- peer_first_poll_latency`.
+
 Run fixture checks and a one-iteration smoke pass with:
 
 ```sh

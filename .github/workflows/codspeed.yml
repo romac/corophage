@@ -1,0 +1,32 @@
+name: CodSpeed
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  execution:
+    name: Execution benchmarks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Set up Rust
+        run: rustup update stable && rustup default stable
+
+      - name: Install cargo-codspeed
+        run: cargo install cargo-codspeed --version 6.1.0 --locked
+
+      - name: Build execution benchmarks
+        run: cargo codspeed build --locked -p corophage --bench execution -m simulation
+
+      - name: Measure CPU cost
+        uses: CodSpeedHQ/action@ca909ca8b60401c041f627a1d9117aa90dce9524 # v5.8.1
+        with:
+          mode: simulation
+          run: cargo codspeed run --bench execution -m simulation
