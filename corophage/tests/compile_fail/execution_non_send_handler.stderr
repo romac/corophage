@@ -12,11 +12,11 @@ error[E0277]: `Rc<usize>` cannot be sent between threads safely
    |                            -------------------------------------------------- within this `impl Future<Output = Result<<impl Future<Output = usize> as Future>::Output, Cancelled>>`
    |
    = help: within `impl Future<Output = Result<<impl Future<Output = usize> as Future>::Output, Cancelled>>`, the trait `Send` is not implemented for `Rc<usize>`
-note: required because it's used within this closure
-  --> tests/compile_fail/execution_non_send_handler.rs:14:35
+note: required because `capture` is used within this closure
+  --> tests/compile_fail/execution_non_send_handler.rs:14:66
    |
 14 |     let future = program().handle(move |_: Ask| Control::resume(*capture)).run();
-   |                                   ^^^^^^^^^^^^^
+   |                                                                  ^^^^^^^
 note: required because it appears within the type `HCons<{closure@$DIR/tests/compile_fail/execution_non_send_handler.rs:14:35: 14:48}, HNil>`
   --> $CARGO/frunk_core-$VERSION/src/hlist.rs
    |

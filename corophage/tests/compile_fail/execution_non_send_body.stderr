@@ -12,11 +12,11 @@ error[E0277]: `Rc<i32>` cannot be sent between threads safely
    |                            -------------------------------------------------- within this `impl Future<Output = Result<<impl Future<Output = i32> + '_ as Future>::Output, Cancelled>>`
    |
    = help: within `impl Future<Output = Result<<impl Future<Output = i32> + '_ as Future>::Output, Cancelled>>`, the trait `Send` is not implemented for `Rc<i32>`
-note: required because it's used within this closure
-  --> tests/compile_fail/execution_non_send_body.rs:7:31
+note: required because `local` is used within this closure
+  --> tests/compile_fail/execution_non_send_body.rs:9:10
    |
- 7 |     let future = Program::new(move |_: Yielder<'_, Effects![]>| async move {
-   |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 |         *local
+   |          ^^^^^
 note: required because it's used within this `async` block
   --> src/coroutine.rs
    |
