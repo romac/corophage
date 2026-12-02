@@ -447,6 +447,19 @@ impl EffectfulMethods {
     fn borrowed_receiver(&self) -> usize {
         self.0.len()
     }
+
+    #[effectful]
+    fn measure_copy<'receiver>(&'receiver self, measure: fn(&str) -> usize) -> usize {
+        // The callback must accept a borrow shorter than the receiver lifetime.
+        let copy = self.0.clone();
+        measure(&copy)
+    }
+}
+
+#[test]
+fn test_effectful_preserves_callback_lifetime_on_borrowed_method() {
+    let value = EffectfulMethods(String::from("hello"));
+    assert_eq!(value.measure_copy(str::len).run_sync(), Ok(5));
 }
 
 struct BorrowedEffectfulMethods<'a>(&'a str);
