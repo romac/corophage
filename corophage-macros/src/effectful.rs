@@ -345,7 +345,7 @@ fn bind_inputs_to_effect_lifetime(func: &mut ItemFn, effect_lifetime: &Lifetime)
     for input in &mut func.sig.inputs {
         match input {
             syn::FnArg::Receiver(receiver) => {
-                if let Some((_, lifetime)) = &mut receiver.reference {
+                if let syn::ReceiverKind::Reference(_, lifetime, _) = &mut receiver.kind {
                     match lifetime {
                         Some(lifetime) if lifetime.ident != "_" => {
                             if lifetime != effect_lifetime && lifetime.ident != "static" {
@@ -532,7 +532,7 @@ impl VisitMut for InputLifetimeBinder<'_> {
         }
     }
 
-    fn visit_type_bare_fn_mut(&mut self, _bare_fn: &mut syn::TypeBareFn) {}
+    fn visit_type_fn_ptr_mut(&mut self, _fn_ptr: &mut syn::TypeFnPtr) {}
 
     fn visit_trait_bound_mut(&mut self, _trait_bound: &mut syn::TraitBound) {}
 }
