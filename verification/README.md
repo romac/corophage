@@ -20,3 +20,9 @@ composition of two debits. Its contracts cover arbitrary machine-word credit
 counts. The Kani stepper harness starts at the budget boundary, permits another
 invocation to spend the last credit, and checks the held effect, completion
 without another suspension, and restoration of the outer thread-local budget.
+
+With Quint 0.35.0 on PATH, run `cargo test --manifest-path verification/quint/Cargo.toml`.
+Quint Connect compares the handler-call trace and outcome after each manual poll
+of a handled child, an unhandled forwarding layer, and a root with its own
+catch. A deterministic run visits all six endings, including same-poll
+withdrawal of a forwarded throw and of a cancellation after the handler ran.

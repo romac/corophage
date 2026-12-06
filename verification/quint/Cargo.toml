@@ -1,0 +1,13 @@
+[package]
+name = "corophage-invocation-model"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dev-dependencies]
+anyhow = "1"
+corophage = { path = "../../corophage", default-features = false }
+quint-connect = "=0.1.2"
+serde = { version = "1", features = ["derive"] }
