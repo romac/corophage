@@ -46,8 +46,8 @@ pub(crate) type Invariant<'a, Effs> = PhantomData<fn(&'a (), Effs) -> (&'a (), E
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) struct FrameId(NonZeroU64);
 
-/// Each thread reserves ids in blocks, so most runs need no atomic operation.
-const ID_BLOCK: u64 = 1024;
+mod id_block;
+use id_block::{ID_BLOCK, block_end};
 
 thread_local! {
     // The next id of this thread's block, and the end of the block.
@@ -78,7 +78,7 @@ fn reserve_block() -> u64 {
     static NEXT: AtomicU64 = AtomicU64::new(1);
     let mut start = NEXT.load(Ordering::Relaxed);
     loop {
-        let end = start.checked_add(ID_BLOCK).expect("frame ids exhausted");
+        let end = block_end(start).expect("frame ids exhausted");
         match NEXT.compare_exchange_weak(start, end, Ordering::Relaxed, Ordering::Relaxed) {
             Ok(_) => return start,
             Err(current) => start = current,
@@ -92,7 +92,7 @@ fn reserve_block() -> u64 {
 
     let mut next = NEXT.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     let start = *next;
-    *next = start.checked_add(ID_BLOCK).expect("frame ids exhausted");
+    *next = block_end(start).expect("frame ids exhausted");
     start
 }
 
@@ -276,17 +276,27 @@ impl<'a, Effs: MapResume> FrameRef<'a, Effs> {
 ///
 /// A frame with this id must have type `Frame<Y, A>` (I3).
 unsafe fn with_frame<Y, A, R>(id: FrameId, f: impl FnOnce(&Frame<Y, A>) -> R) -> Option<R> {
-    let mut header = FRAMES.with(Cell::get);
-    // SAFETY: Registered frames are alive (I1).
-    while let Some(current) = unsafe { header.as_ref() } {
-        if current.id.get() == Some(id) {
-            // SAFETY: The pointer was derived from the whole frame, whose type
-            // the caller guarantees.
-            return Some(f(unsafe { &*header.cast::<Frame<Y, A>>() }));
-        }
-        header = current.prev.get();
+    // All links are live on this thread until the next callback (I1). The
+    // cursor stays inside this call, and lookup never invokes user code.
+    let head = Cursor(FRAMES.with(Cell::get), PhantomData);
+    let hit = search::find(head, id)?;
+    // SAFETY: The pointer came from the entire pinned frame (I1, I3).
+    Some(f(unsafe { &*hit.0.cast::<Frame<Y, A>>() }))
+}
+
+mod search;
+
+// Only constructed while traversing the current thread's live registry.
+#[derive(Clone, Copy)]
+struct Cursor<'poll>(*const FrameHeader, PhantomData<&'poll FrameHeader>);
+
+impl Cursor<'_> {
+    #[inline]
+    fn link(self) -> Option<(Option<FrameId>, Self)> {
+        // SAFETY: A non-null cursor denotes a registered frame (I1).
+        let header = unsafe { self.0.as_ref() }?;
+        Some((header.id.get(), Self(header.prev.get(), PhantomData)))
     }
-    None
 }
 
 /// Take the frame whose owner polls a body for the first time.
@@ -573,3 +583,6 @@ impl<F: Future, Y, A> Generator<F, Y, A> {
         }
     }
 }
+
+#[cfg(test)]
+mod verification;

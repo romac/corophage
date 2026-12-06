@@ -26,3 +26,26 @@ Quint Connect compares the handler-call trace and outcome after each manual poll
 of a handled child, an unhandled forwarding layer, and a root with its own
 catch. A deterministic run visits all six endings, including same-poll
 withdrawal of a forwarded throw and of a cancellation after the handler ran.
+
+Run the registry proof from the repository root with Verus
+0.2026.11.29.f823b28:
+
+```sh
+verus --crate-type lib --cfg corophage_verus verification/verus/registry.rs
+cargo +nightly miri test -p corophage --lib verification
+```
+
+The proof imports the production lookup loop and checked block-end computation.
+It verifies typed lookup given a live allocation permission, LIFO restoration
+of a thread's abstract registration stack, use of the owner waker while its
+registration token is borrowed, stale-ID rejection after address
+reuse, and disjoint issuance from a shared block allocator. The allocator model
+treats a successful CAS or locked reservation as one atomic step.
+
+The trusted adapter `Cursor::link` specifies how reading an actual header
+exposes the head and tail of that thread's stack. Constructing the snapshot and
+supplying the frame permission depend on pinning, the first-poll type
+correspondence, and TLS registration for the duration of the poll. Validity of
+the borrowed owner waker also depends on the registration scope. The native
+and Miri tests exercise migration, nested heterogeneous lookup during unwind,
+same-address replacement, and body-before-frame drop order.
