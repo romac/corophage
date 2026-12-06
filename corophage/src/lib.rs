@@ -226,3 +226,6 @@ pub mod sync {
         )
     }
 }
+
+#[cfg(any(kani, test))]
+mod verification;
