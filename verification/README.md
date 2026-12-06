@@ -7,3 +7,9 @@ The routing harness uses real coproduct embedding, dispatch and projection. It
 covers every byte and both branches for one reordered subset. Handwritten
 `Effect::shorten_resume` implementations can transform payloads; this property
 covers the identity shortening implementations used by the fixture.
+
+The transport harness manually schedules the owner of a pinned frame between body polls.
+It polls a real yield future up to twice within one body poll,
+chooses whether to withdraw before dispatch or discard its resume afterwards,
+then performs another yield on the same frame. It checks the observed answers,
+handler call count, and destruction of every effect and resume payload.

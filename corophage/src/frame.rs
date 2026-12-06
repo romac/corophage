@@ -25,6 +25,10 @@
 //!   value is always moved out before it is dropped.
 //! - **I5 Drop order.** A generator drops its body before its frame.
 
+#[cfg(any(kani, test))]
+#[path = "frame/transport_proof.rs"]
+mod transport_proof;
+
 use std::cell::Cell;
 use std::future::Future;
 use std::marker::{PhantomData, PhantomPinned};
