@@ -13,3 +13,10 @@ It polls a real yield future up to twice within one body poll,
 chooses whether to withdraw before dispatch or discard its resume afterwards,
 then performs another yield on the same frame. It checks the observed answers,
 handler call count, and destruction of every effect and resume payload.
+
+From `verification/creusot`, run `cargo creusot` with Creusot 0.16.0. The
+proof crate imports the production debit function by path and checks the
+composition of two debits. Its contracts cover arbitrary machine-word credit
+counts. The Kani stepper harness starts at the budget boundary, permits another
+invocation to spend the last credit, and checks the held effect, completion
+without another suspension, and restoration of the outer thread-local budget.

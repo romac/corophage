@@ -12,6 +12,8 @@ use crate::effect::{Effects, Resumes};
 use crate::frame::{Generator, GeneratorState, Signal};
 use crate::{Cancelled, Control};
 
+mod credit;
+
 thread_local! {
     // Invocations execute within their root's poll, even when a short child
     // completes without sending an effect or signal back to the root.
@@ -38,7 +40,7 @@ impl Budget {
 
     #[inline(always)]
     fn consume() -> bool {
-        DISPATCH_BUDGET.with(|budget| match budget.get().checked_sub(1) {
+        DISPATCH_BUDGET.with(|budget| match credit::after_dispatch(budget.get()) {
             Some(remaining) => {
                 budget.set(remaining);
                 true
@@ -395,3 +397,6 @@ where
 {
     drive(generator, state, handlers, dispatch)
 }
+
+#[cfg(any(kani, test))]
+mod verification;
